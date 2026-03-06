@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+
+    <h1 class="mb-4">{{ post.title }}</h1>
+    
+    <div class="text-muted mb-4">
+        Автор: <strong>{{ post.author }}</strong> • 
+        Дата публикации: {{ post.date.strftime('%d.%m.%Y %H:%M') }}
+    </div>
+
+    <!-- Изображение -->
+    <img src="{{ url_for('static', filename='images/' + post.image_id) }}" 
+         class="img-fluid rounded-3 shadow mb-5" 
+         alt="{{ post.title }}"
+         style="max-height: 520px; width: 100%; object-fit: cover;">
+
+    <!-- Текст поста -->
+    <div class="mb-5" style="text-align: justify; line-height: 1.75;">
+        {{ post.text }}
+    </div>
+
+    <hr class="my-5">
+
+    <!-- Форма комментария -->
+    <h3 class="mb-3">Оставьте комментарий</h3>
+    <form method="POST" action="#">
+        <div class="mb-3">
+            <textarea class="form-control" id="commentText" rows="5" 
+                      placeholder="Напишите ваш комментарий здесь..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Отправить</button>
+    </form>
+
+    <hr class="my-5">
+
+    <!-- Комментарии -->
+    <h3 class="mb-4">Комментарии ({{ post.comments|length }})</h3>
+
+    {% macro render_comment(comment, level=0) %}
+        <div class="d-flex mb-4" style="margin-left: {{ level * 55 }}px;">
+            <div class="flex-shrink-0">
+                <img src="{{ url_for('static', filename='images/avatar.jpg') }}" 
+                     class="rounded-circle border shadow-sm" 
+                     width="52" height="52" alt="avatar">
+            </div>
+            <div class="flex-grow-1 ms-3">
+                <div class="bg-light p-3 rounded-3">
+                    <h6 class="mb-1 fw-bold">{{ comment.author }}</h6>
+                    <small class="text-muted">Только что</small>
+                    <p class="mb-0 mt-2">{{ comment.text }}</p>
+                </div>
+
+                {% if comment.replies %}
+                    {% for reply in comment.replies %}
+                        {{ render_comment(reply, level + 1) }}
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    {% endmacro %}
+
+    {% if post.comments %}
+        {% for comment in post.comments %}
+            {{ render_comment(comment) }}
+        {% endfor %}
+    {% else %}
+        <p class="text-muted">Пока нет комментариев. Будьте первым!</p>
+    {% endif %}
+
+</div>
+{% endblock %}
